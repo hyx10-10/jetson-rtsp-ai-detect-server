@@ -1,0 +1,845 @@
+{
+  "rules": [
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 625,
+                  "y": 25
+                },
+                {
+                  "x": 25,
+                  "y": 625
+                }
+              ],
+              "line": [
+                {
+                  "x": 300,
+                  "y": 10
+                },
+                {
+                  "x": 300,
+                  "y": 1070
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1000,
+                  "y": 5
+                },
+                {
+                  "x": 1200,
+                  "y": 100
+                },
+                {
+                  "x": 1380,
+                  "y": 500
+                },
+                {
+                  "x": 1580,
+                  "y": 1000
+                },
+                {
+                  "x": 1100,
+                  "y": 1000
+                },
+                {
+                  "x": 90,
+                  "y": 1000
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 1,
+          "event_filter_interval": 20,
+          "event_sort": "14",
+          "threshold": 35
+        }
+      ],
+      "camera_id": "0005",
+      "device_id": "0001",
+      "enable_osd": 1,
+      "private_data": "http://192.168.10.115:9001",
+      "stream_url": "rtsp://admin:xjtu1234@192.168.10.94:554/h264/ch1/main/av_stream",
+      "task_id": "5"
+    },
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 625,
+                  "y": 25
+                },
+                {
+                  "x": 25,
+                  "y": 625
+                }
+              ],
+              "line": [
+                {
+                  "x": 300,
+                  "y": 10
+                },
+                {
+                  "x": 300,
+                  "y": 1070
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1000,
+                  "y": 5
+                },
+                {
+                  "x": 1200,
+                  "y": 100
+                },
+                {
+                  "x": 1380,
+                  "y": 500
+                },
+                {
+                  "x": 1580,
+                  "y": 1000
+                },
+                {
+                  "x": 1100,
+                  "y": 1000
+                },
+                {
+                  "x": 90,
+                  "y": 1000
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 1,
+          "event_filter_interval": 20,
+          "event_sort": "14",
+          "threshold": 35
+        }
+      ],
+      "camera_id": "0005",
+      "device_id": "0001",
+      "enable_osd": 1,
+      "private_data": "http://192.168.10.115:9001",
+      "stream_url": "rtsp://admin:xjtu1234@192.168.10.94:554/h264/ch1/main/av_stream",
+      "task_id": "6"
+    },
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 625,
+                  "y": 25
+                },
+                {
+                  "x": 25,
+                  "y": 625
+                }
+              ],
+              "line": [
+                {
+                  "x": 300,
+                  "y": 10
+                },
+                {
+                  "x": 300,
+                  "y": 1070
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1000,
+                  "y": 5
+                },
+                {
+                  "x": 1200,
+                  "y": 100
+                },
+                {
+                  "x": 1380,
+                  "y": 500
+                },
+                {
+                  "x": 1580,
+                  "y": 1000
+                },
+                {
+                  "x": 1100,
+                  "y": 1000
+                },
+                {
+                  "x": 90,
+                  "y": 1000
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 1,
+          "event_filter_interval": 20,
+          "event_sort": "14",
+          "threshold": 35
+        }
+      ],
+      "camera_id": "0005",
+      "device_id": "0001",
+      "enable_osd": 1,
+      "private_data": "http://192.168.10.115:9001",
+      "stream_url": "rtsp://admin:xjtu1234@192.168.10.94:554/h264/ch1/main/av_stream",
+      "task_id": "7"
+    },
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 625,
+                  "y": 25
+                },
+                {
+                  "x": 25,
+                  "y": 625
+                }
+              ],
+              "line": [
+                {
+                  "x": 300,
+                  "y": 10
+                },
+                {
+                  "x": 300,
+                  "y": 1070
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1000,
+                  "y": 5
+                },
+                {
+                  "x": 1200,
+                  "y": 100
+                },
+                {
+                  "x": 1380,
+                  "y": 500
+                },
+                {
+                  "x": 1580,
+                  "y": 1000
+                },
+                {
+                  "x": 1100,
+                  "y": 1000
+                },
+                {
+                  "x": 90,
+                  "y": 1000
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 1,
+          "event_filter_interval": 20,
+          "event_sort": "14",
+          "threshold": 35
+        }
+      ],
+      "camera_id": "0005",
+      "device_id": "0001",
+      "enable_osd": 1,
+      "private_data": "http://192.168.10.115:9001",
+      "stream_url": "rtsp://admin:xjtu1234@192.168.10.94:554/h264/ch1/main/av_stream",
+      "task_id": "8"
+    },
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 625,
+                  "y": 25
+                },
+                {
+                  "x": 25,
+                  "y": 625
+                }
+              ],
+              "line": [
+                {
+                  "x": 300,
+                  "y": 10
+                },
+                {
+                  "x": 300,
+                  "y": 1070
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1000,
+                  "y": 5
+                },
+                {
+                  "x": 1200,
+                  "y": 100
+                },
+                {
+                  "x": 1380,
+                  "y": 500
+                },
+                {
+                  "x": 1580,
+                  "y": 1000
+                },
+                {
+                  "x": 1100,
+                  "y": 1000
+                },
+                {
+                  "x": 90,
+                  "y": 1000
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 1,
+          "event_filter_interval": 20,
+          "event_sort": "14",
+          "threshold": 35
+        }
+      ],
+      "camera_id": "0005",
+      "device_id": "0001",
+      "enable_osd": 1,
+      "private_data": "http://192.168.10.115:9001",
+      "stream_url": "rtsp://admin:xjtu1234@192.168.10.94:554/h264/ch1/main/av_stream",
+      "task_id": "9"
+    },
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 625,
+                  "y": 25
+                },
+                {
+                  "x": 25,
+                  "y": 625
+                }
+              ],
+              "line": [
+                {
+                  "x": 300,
+                  "y": 10
+                },
+                {
+                  "x": 300,
+                  "y": 1070
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1000,
+                  "y": 5
+                },
+                {
+                  "x": 1200,
+                  "y": 100
+                },
+                {
+                  "x": 1380,
+                  "y": 500
+                },
+                {
+                  "x": 1580,
+                  "y": 1000
+                },
+                {
+                  "x": 1100,
+                  "y": 1000
+                },
+                {
+                  "x": 90,
+                  "y": 1000
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 1,
+          "event_filter_interval": 20,
+          "event_sort": "14",
+          "threshold": 35
+        }
+      ],
+      "camera_id": "0005",
+      "device_id": "0001",
+      "enable_osd": 1,
+      "private_data": "http://192.168.10.115:9001",
+      "stream_url": "rtsp://admin:xjtu1234@192.168.10.94:554/h264/ch1/main/av_stream",
+      "task_id": "10"
+    },
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 625,
+                  "y": 25
+                },
+                {
+                  "x": 25,
+                  "y": 625
+                }
+              ],
+              "line": [
+                {
+                  "x": 300,
+                  "y": 10
+                },
+                {
+                  "x": 300,
+                  "y": 1070
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1000,
+                  "y": 5
+                },
+                {
+                  "x": 1200,
+                  "y": 100
+                },
+                {
+                  "x": 1380,
+                  "y": 500
+                },
+                {
+                  "x": 1580,
+                  "y": 1000
+                },
+                {
+                  "x": 1100,
+                  "y": 1000
+                },
+                {
+                  "x": 90,
+                  "y": 1000
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 1,
+          "event_filter_interval": 20,
+          "event_sort": "14",
+          "threshold": 35
+        }
+      ],
+      "camera_id": "0005",
+      "device_id": "0001",
+      "enable_osd": 1,
+      "private_data": "http://192.168.10.115:9001",
+      "stream_url": "rtsp://admin:xjtu1234@192.168.10.94:554/h264/ch1/main/av_stream",
+      "task_id": "11"
+    },
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 625,
+                  "y": 25
+                },
+                {
+                  "x": 25,
+                  "y": 625
+                }
+              ],
+              "line": [
+                {
+                  "x": 300,
+                  "y": 10
+                },
+                {
+                  "x": 300,
+                  "y": 1070
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1000,
+                  "y": 5
+                },
+                {
+                  "x": 1200,
+                  "y": 100
+                },
+                {
+                  "x": 1380,
+                  "y": 500
+                },
+                {
+                  "x": 1580,
+                  "y": 1000
+                },
+                {
+                  "x": 1100,
+                  "y": 1000
+                },
+                {
+                  "x": 90,
+                  "y": 1000
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 1,
+          "event_filter_interval": 20,
+          "event_sort": "14",
+          "threshold": 35
+        }
+      ],
+      "camera_id": "0005",
+      "device_id": "0001",
+      "enable_osd": 1,
+      "private_data": "http://192.168.10.115:9001",
+      "stream_url": "rtsp://admin:xjtu1234@192.168.10.94:554/h264/ch1/main/av_stream",
+      "task_id": "12"
+    },
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 625,
+                  "y": 25
+                },
+                {
+                  "x": 25,
+                  "y": 625
+                }
+              ],
+              "line": [
+                {
+                  "x": 300,
+                  "y": 10
+                },
+                {
+                  "x": 300,
+                  "y": 1070
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1000,
+                  "y": 5
+                },
+                {
+                  "x": 1200,
+                  "y": 100
+                },
+                {
+                  "x": 1380,
+                  "y": 500
+                },
+                {
+                  "x": 1580,
+                  "y": 1000
+                },
+                {
+                  "x": 1100,
+                  "y": 1000
+                },
+                {
+                  "x": 90,
+                  "y": 1000
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 1,
+          "event_filter_interval": 20,
+          "event_sort": "14",
+          "threshold": 35
+        }
+      ],
+      "camera_id": "0005",
+      "device_id": "0001",
+      "enable_osd": 1,
+      "private_data": "http://192.168.10.115:9001",
+      "stream_url": "rtsp://admin:xjtu1234@192.168.10.94:554/h264/ch1/main/av_stream",
+      "task_id": "13"
+    },
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 625,
+                  "y": 25
+                },
+                {
+                  "x": 25,
+                  "y": 625
+                }
+              ],
+              "line": [
+                {
+                  "x": 300,
+                  "y": 10
+                },
+                {
+                  "x": 300,
+                  "y": 1070
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1000,
+                  "y": 5
+                },
+                {
+                  "x": 1200,
+                  "y": 100
+                },
+                {
+                  "x": 1380,
+                  "y": 500
+                },
+                {
+                  "x": 1580,
+                  "y": 1000
+                },
+                {
+                  "x": 1100,
+                  "y": 1000
+                },
+                {
+                  "x": 90,
+                  "y": 1000
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 1,
+          "event_filter_interval": 20,
+          "event_sort": "14",
+          "threshold": 35
+        }
+      ],
+      "camera_id": "0005",
+      "device_id": "0001",
+      "enable_osd": 1,
+      "private_data": "http://192.168.10.115:9001",
+      "stream_url": "rtsp://admin:xjtu1234@192.168.10.94:554/h264/ch1/main/av_stream",
+      "task_id": "14"
+    },
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 625,
+                  "y": 25
+                },
+                {
+                  "x": 25,
+                  "y": 625
+                }
+              ],
+              "line": [
+                {
+                  "x": 300,
+                  "y": 10
+                },
+                {
+                  "x": 300,
+                  "y": 1070
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1000,
+                  "y": 5
+                },
+                {
+                  "x": 1200,
+                  "y": 100
+                },
+                {
+                  "x": 1380,
+                  "y": 500
+                },
+                {
+                  "x": 1580,
+                  "y": 1000
+                },
+                {
+                  "x": 1100,
+                  "y": 1000
+                },
+                {
+                  "x": 90,
+                  "y": 1000
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 1,
+          "event_filter_interval": 20,
+          "event_sort": "14",
+          "threshold": 35
+        }
+      ],
+      "camera_id": "0005",
+      "device_id": "0001",
+      "enable_osd": 1,
+      "private_data": "http://192.168.10.115:9001",
+      "stream_url": "rtsp://admin:xjtu1234@192.168.10.94:554/h264/ch1/main/av_stream",
+      "task_id": "15"
+    },
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 625,
+                  "y": 25
+                },
+                {
+                  "x": 25,
+                  "y": 625
+                }
+              ],
+              "line": [
+                {
+                  "x": 300,
+                  "y": 10
+                },
+                {
+                  "x": 300,
+                  "y": 1070
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1000,
+                  "y": 5
+                },
+                {
+                  "x": 1200,
+                  "y": 100
+                },
+                {
+                  "x": 1380,
+                  "y": 500
+                },
+                {
+                  "x": 1580,
+                  "y": 1000
+                },
+                {
+                  "x": 1100,
+                  "y": 1000
+                },
+                {
+                  "x": 90,
+                  "y": 1000
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 1,
+          "event_filter_interval": 20,
+          "event_sort": "14",
+          "threshold": 35
+        }
+      ],
+      "camera_id": "0005",
+      "device_id": "0001",
+      "enable_osd": 1,
+      "private_data": "http://192.168.10.115:9001",
+      "stream_url": "rtsp://admin:xjtu1234@192.168.10.94:554/h264/ch1/main/av_stream",
+      "task_id": "16"
+    }
+    
+  ]
+}

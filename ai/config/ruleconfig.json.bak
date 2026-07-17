@@ -1,0 +1,104 @@
+{
+  "rules": [
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "line": [
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1100,
+                  "y": 10
+                },
+                {
+                  "x": 1100,
+                  "y": 650
+                },
+                {
+                  "x": 10,
+                  "y": 650
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 10,
+          "event_filter_interval": 30,
+          "event_sort": "17",
+          "threshold": 71
+        }
+      ],
+      "camera_id": "0101",
+      "device_id": "0001",
+      "enable_osd": 0,
+      "private_data": "http://192.168.100.120:9002",
+      "stream_url": "/home/yantazhisuan/ai/Mp4/detect_2.mp4",
+      "task_id": "0001"
+    },
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "line": [
+                {
+                  "x": 0,
+                  "y": 0
+                }
+              ],
+              "points": [
+                {
+                  "x": 10,
+                  "y": 10
+                },
+                {
+                  "x": 1100,
+                  "y": 10
+                },
+                {
+                  "x": 1100,
+                  "y": 650
+                },
+                {
+                  "x": 10,
+                  "y": 650
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 10,
+          "event_filter_interval": 30,
+          "event_sort": "17",
+          "threshold": 71
+        }
+      ],
+      "camera_id": "0102",
+      "device_id": "0001",
+      "enable_osd": 0,
+      "private_data": "http://192.168.100.120:9002",
+      "stream_url": "/home/yantazhisuan/ai/Mp4/dust_fly.mp4",
+      "task_id": "0002"
+    }
+  ]
+}

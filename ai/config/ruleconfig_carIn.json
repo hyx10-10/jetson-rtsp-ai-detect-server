@@ -1,0 +1,63 @@
+{
+  "rules": [
+    {
+      "analysis_rules": [
+        {
+          "detect_areas": [
+            {
+              "direction": [
+                {
+                  "x": 625,
+                  "y": 25
+                },
+                {
+                  "x": 25,
+                  "y": 625
+                }
+              ],
+              "line": [
+                {
+                  "x": 1000,
+                  "y": 10
+                },
+                {
+                  "x": 1000,
+                  "y": 1070
+                }
+              ],
+              "points": [
+                {
+                  "x": 0,
+                  "y": 0
+                },
+                {
+                  "x": 1919,
+                  "y": 0
+                },
+                {
+                  "x": 1919,
+                  "y": 1079
+                },
+                {
+                  "x": 0,
+                  "y": 1079
+                }
+              ]
+            }
+          ],
+          "event_check_duration": 1,
+          "event_filter_interval": 20,
+          "event_sort": "28",
+          "threshold": 35
+        }
+      ],
+      "private_data": "http://192.168.10.129:8080/api/task/algo",
+      "stream_url": "rtsp://admin:xjtu1234@192.168.10.94:554/h264/ch1/main/av_stream",
+      "task_id": "1",
+      "device_id": "0001", 
+      "camera_id": "0001", 
+      "enable_osd": 0
+
+    }
+  ]
+}

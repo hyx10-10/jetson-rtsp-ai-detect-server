@@ -1,0 +1,31 @@
+# 编译产物
+build/
+cmake-build-*
+bin/
+
+# AI模型、权重、硬件库文件
+*.so
+*.om
+*.engine
+model/
+
+# 视频、图片素材
+Mp4/
+mediaImtx/
+photo/
+jpg1/
+*.mp4
+*.jpg
+*.jpeg
+*.png
+
+# 日志、临时文件
+*.log
+*.tmp
+
+# VSCode本地配置
+.vscode/
+
+# 系统隐藏文件
+.DS_Store
+Thumbs.db

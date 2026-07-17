@@ -1,0 +1,3 @@
+/data/ai/examples/CMakeFiles/xjtu_ai.dir
+/data/ai/examples/CMakeFiles/edit_cache.dir
+/data/ai/examples/CMakeFiles/rebuild_cache.dir

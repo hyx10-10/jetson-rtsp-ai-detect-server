@@ -1,0 +1,483 @@
+//===----------------------------------------------------------------------===//
+//
+// Copyright (C) 2022 Sophgo Technologies Inc.  All rights reserved.
+//
+// SOPHON-PIPELINE is licensed under the 2-Clause BSD License except for the
+// third-party components.
+//
+//===----------------------------------------------------------------------===//
+
+#ifndef SOPHON_PIPELINE_INFERENCE3_H
+#define SOPHON_PIPELINE_INFERENCE3_H
+
+#include "bmutility.h"
+#include "thread_queue.h"
+namespace bm {
+    template<typename T1, typename T2>
+    class MediaDelegate {
+    public:
+        virtual ~MediaDelegate() {}
+
+        virtual int draw(std::vector<T2>& frames, std::vector<T2>& output) = 0;
+        virtual int stitch(std::vector<T2>& frames, std::vector<T1>& output) = 0;
+        virtual int encode(std::vector<T1>& frames) = 0;
+    };
+
+    struct MediaParam {
+        MediaParam() {}
+
+        int draw_queue_size;
+        int draw_thread_num;
+
+        int stitch_queue_size;
+        int stitch_thread_num;
+
+        int encode_queue_size;
+        int encode_thread_num;
+
+        bool stitch_blocking_push;
+        bool encode_blocking_push;
+        
+        int m_thread_id;
+
+    };
+
+    // for one thread mode
+    template<typename T1, typename T2>
+    class BMMediaPipeline {
+        std::shared_ptr<MediaDelegate<T1, T2>> m_media_delegate;
+        std::shared_ptr<BlockingQueue<T2>> m_drawQue;
+        WorkerPool<T2> m_drawWorkerPool;
+
+        std::shared_ptr<BlockingQueue<T2>> m_stitchQue;
+        WorkerPool<T2> m_stitchWorkerPool;
+
+        std::shared_ptr<BlockingQueue<T1>> m_encodeQue;
+        WorkerPool<T1> m_encodeWorkerPool;
+        
+        
+        std::vector<bm::NetOutputDatum> out_datums;
+        
+        bm_handle_t m_handle;
+        
+        cv::Ptr<cv::freetype::FreeType2> drawText;
+
+    public:
+
+        BMMediaPipeline() {
+            drawText = cv::freetype::createFreeType2();
+            drawText->loadFontData("./arialuni.ttf", 0);
+        }
+
+        virtual ~BMMediaPipeline() {
+
+        }
+
+        void flow_control(std::function<void(T2& obj)> fn1,
+                          std::function<void(T2& obj)> fn2,
+                          std::function<void(T1& obj)> fn3) {
+             m_drawQue->set_drop_fn(fn1);
+            m_stitchQue->set_drop_fn(fn2);
+            m_encodeQue->set_drop_fn(fn3);
+        }
+        
+    //     void flow_control(std::function<void(T1& obj)> fn3) {
+        //    m_drawQue->set_drop_fn(fn1);
+         //   m_stitchQue->set_drop_fn(fn2);
+      //      m_encodeQue->set_drop_fn(fn3);
+     //   }
+        
+        void setNetOutputDatum(std::vector<bm::NetOutputDatum> output)
+        {
+          static int lostIndex = 0;
+          if(output.size() > 0 || lostIndex > 10)
+          {
+              out_datums = output;
+              lostIndex = 0;
+          }
+          lostIndex++;
+          
+        //  std::cout <<" setNetOutputDatum out_datums.size() =" <<out_datums.size() << std::endl;
+        }
+        
+        inline bool setHandle(bm_handle_t handle) { m_handle = handle; }
+        
+        template<typename... T>
+        int init(const MediaParam &param, std::shared_ptr<MediaDelegate<T1, T2>> delegate, T&&... args) {
+            m_media_delegate = delegate;
+
+            std::cout <<" param.m_thread_id = " <<param.m_thread_id<< std::endl;
+            
+            const int underlying_type_std_queue = 0;
+           
+            m_drawQue = std::make_shared<BlockingQueue<T2>>(
+                    "draw", underlying_type_std_queue,
+                    param.draw_queue_size);
+
+            m_stitchQue = std::make_shared<BlockingQueue<T2>>(
+                    "stitch", underlying_type_std_queue,
+                    param.stitch_queue_size);
+
+            m_drawWorkerPool.init(m_drawQue.get(), 1, 1, 1);
+            m_drawWorkerPool.startWork([this, &param](std::vector<T2> &items) {
+                std::vector<T2> frames;
+              //  m_media_delegate->draw(items, frames);
+              //  this->m_stitchQue->push(frames);
+             out_datums = items[0].out_datums;
+#if 1          
+          //  std::cout <<"=============== m_encodeQue   out_datums.size() = " <<out_datums.size() << std::endl;
+            if( out_datums.size() > 0)
+            {  
+               int i = 0;
+               bmcv_rect_t rects[out_datums[i].obj_rects.size()];
+               for (int j = 0; j < out_datums[i].obj_rects.size(); ++j) {
+                  rects[j].start_x = out_datums[i].obj_rects[j].x1;
+                  rects[j].start_y = out_datums[i].obj_rects[j].y1;
+                  rects[j].crop_w = out_datums[i].obj_rects[j].x2 - out_datums[i].obj_rects[j].x1;
+                  rects[j].crop_h = out_datums[i].obj_rects[j].y2 - out_datums[i].obj_rects[j].y1;
+                  if (out_datums[i].obj_rects[j].x1 < 0) { rects[j].start_x = 0; }
+                  if (out_datums[i].obj_rects[j].y1 < 0) { rects[j].start_y = 0; } 
+                  
+                  /*    
+                  bmcv_point_t org = {rects[j].start_x, rects[j].start_y};
+                  bmcv_color_t color = {255, 0, 0};
+                  int thickness = 4;
+                  float font_scale = 4;
+                  bmcv_image_put_text(m_handle, items[0].frames[0].original, "person", org, color, font_scale, thickness);
+                    */              
+               }
+               bmcv_image_draw_rectangle(m_handle, items[0].frames[0].original, out_datums[i].obj_rects.size(), rects, 3, 255, 0, 0);
+             }
+#endif 
+
+             cv::Mat output_mat;
+             cv::bmcv::toMAT(&items[0].frames[0].original, output_mat, true);
+
+             
+              
+              // out_datums.clear();
+      
+             bm_image_destroy(items[0].frames[0].original);
+             
+             
+#if 1               
+                if( out_datums.size() > 0)
+                  { int i = 0;
+                 // std::cout <<"out_datums[i].obj_rects.size() = " <<out_datums[i].obj_rects.size() << std::endl;
+                     bmcv_rect_t rects[out_datums[i].obj_rects.size()];
+                     for (int j = 0; j < out_datums[i].obj_rects.size(); ++j) {
+                        rects[j].start_x = out_datums[i].obj_rects[j].x1;
+                        rects[j].start_y = out_datums[i].obj_rects[j].y1;
+                        rects[j].crop_w = out_datums[i].obj_rects[j].x2 - out_datums[i].obj_rects[j].x1;
+                        rects[j].crop_h = out_datums[i].obj_rects[j].y2 - out_datums[i].obj_rects[j].y1;
+                        if (out_datums[i].obj_rects[j].x1 < 0) { rects[j].start_x = 0; }
+                        if (out_datums[i].obj_rects[j].y1 < 0) { rects[j].start_y = 0; } 
+                        
+                        std::string text = std::to_string(out_datums[i].obj_rects[j].class_id);
+                        char osdbuf[64] = {0};
+                        sprintf(osdbuf,"бнЪО_%d",out_datums[i].obj_rects[j].class_id);
+                        drawText->putText(output_mat, osdbuf, cv::Point(rects[j].start_x, rects[j].start_y), 32,  cv::Scalar(0, 255, 0), -1, 8, false);
+                     }
+                     
+                   }
+#endif 
+            items[0].frames[0].cvimg = output_mat;
+             
+            if(items[0].frames[0].chan_id < 8)
+               m_media_delegate->encode(items[0].frames);
+                
+                
+            });
+
+            m_stitchWorkerPool.init(m_stitchQue.get(), 1, 1, 1);
+            m_stitchWorkerPool.startWork([this, &param](std::vector<T2> &items) {
+                std::vector<T1> frames;
+                m_media_delegate->stitch(items, frames);
+            //    this->m_encodeQue->push(frames);
+            });
+
+            m_encodeQue = std::make_shared<BlockingQueue<T1>>(
+                    "encode", underlying_type_std_queue,
+                    param.encode_queue_size);
+
+
+            m_encodeWorkerPool.init(m_encodeQue.get(), 1, 1, 8);
+            m_encodeWorkerPool.startWork([this, &param](std::vector<T1> &items) {
+            static int draw_flag = 0;
+            
+       //     std::cout <<"=============== m_encodeQue   out_datums.size() = " <<out_datums.size() << std::endl;
+#if 0           
+          //  std::cout <<"=============== m_encodeQue   out_datums.size() = " <<out_datums.size() << std::endl;
+                  if( out_datums.size() > 0)
+                  { int i = 0;
+                 // std::cout <<"out_datums[i].obj_rects.size() = " <<out_datums[i].obj_rects.size() << std::endl;
+                     bmcv_rect_t rects[out_datums[i].obj_rects.size()];
+                     for (int j = 0; j < out_datums[i].obj_rects.size(); ++j) {
+                        rects[j].start_x = out_datums[i].obj_rects[j].x1;
+                        rects[j].start_y = out_datums[i].obj_rects[j].y1;
+                        rects[j].crop_w = out_datums[i].obj_rects[j].x2 - out_datums[i].obj_rects[j].x1;
+                        rects[j].crop_h = out_datums[i].obj_rects[j].y2 - out_datums[i].obj_rects[j].y1;
+                        if (out_datums[i].obj_rects[j].x1 < 0) { rects[j].start_x = 0; }
+                        if (out_datums[i].obj_rects[j].y1 < 0) { rects[j].start_y = 0; } 
+                        
+                      //  out_datums[i].obj_rects[j].class_id
+                     //  if (draw_flag != 0)
+                      //      continue;
+                      //  std::string text = std::to_string(1);
+                        
+                      //  std::cout <<"text = " << text << std::endl;
+                        
+                     //   bmcv_point_t org = {rects[j].start_x, rects[j].start_y};
+                      //  bmcv_color_t color = {255, 0, 0};
+                      //  int thickness = 4;
+                     //   float font_scale = 4;
+                      //  bmcv_image_put_text(m_handle, items[0].original, text.c_str(), org, color, font_scale, thickness);
+                
+                     }
+                     bmcv_image_draw_rectangle(m_handle, items[0].original, out_datums[i].obj_rects.size(), rects, 3, 255, 0, 0);
+                   }
+               cv::Mat output_mat;
+               
+               cv::bmcv::toMAT(&items[0].original, output_mat, true);
+
+#if 0               
+                if( out_datums.size() > 0)
+                  { int i = 0;
+                 // std::cout <<"out_datums[i].obj_rects.size() = " <<out_datums[i].obj_rects.size() << std::endl;
+                     bmcv_rect_t rects[out_datums[i].obj_rects.size()];
+                     for (int j = 0; j < out_datums[i].obj_rects.size(); ++j) {
+                        rects[j].start_x = out_datums[i].obj_rects[j].x1;
+                        rects[j].start_y = out_datums[i].obj_rects[j].y1;
+                        rects[j].crop_w = out_datums[i].obj_rects[j].x2 - out_datums[i].obj_rects[j].x1;
+                        rects[j].crop_h = out_datums[i].obj_rects[j].y2 - out_datums[i].obj_rects[j].y1;
+                        if (out_datums[i].obj_rects[j].x1 < 0) { rects[j].start_x = 0; }
+                        if (out_datums[i].obj_rects[j].y1 < 0) { rects[j].start_y = 0; } 
+                        
+       
+                     //  if (draw_flag != 0)
+                      //      continue;
+                        std::string text = std::to_string(out_datums[i].obj_rects[j].class_id);
+                        
+                      //  std::cout <<"text = " << text << std::endl;
+                        char osdbuf[64] = {0};
+                        sprintf(osdbuf,"%s_%d","бнЪО",out_datums[i].obj_rects[j].class_id);
+                      //  bmcv_point_t org = {rects[j].start_x, rects[j].start_y};
+                      //  bmcv_color_t color = {255, 0, 0};
+                        int thickness = 4;
+                        float font_scale = 4;
+                      //  bmcv_image_put_text(m_handle, items[0].original, text.c_str(), org, color, font_scale, thickness);
+                     //   drawText->putText(output_mat, osdbuf, cv::Point(rects[j].start_x, rects[j].start_y), cv::FONT_HERSHEY_SIMPLEX, 1.0, cv::Scalar(0, 255, 0), 2);
+                        drawText->putText(output_mat, osdbuf, cv::Point(rects[j].start_x, rects[j].start_y), 32,  cv::Scalar(0, 255, 0), -1, 8, false);
+                     }
+                     
+                   }
+#endif 
+#if 0
+                static int fff = 0;
+                std::string filename = "jpgs/jpg_" + std::to_string(fff) + ".jpg";
+                cv::imwrite(filename.c_str(), output_mat);
+                fff++;
+#endif
+
+#endif 
+             cv::Mat output_mat;
+             cv::bmcv::toMAT(&items[0].original, output_mat, true);
+
+              items[0].cvimg = output_mat;
+              
+              // out_datums.clear();
+      
+             bm_image_destroy(items[0].original);
+             
+             if(items[0].chan_id < 8)
+                m_media_delegate->encode(items);
+                 
+                draw_flag = ++draw_flag % 3;
+
+                
+            });
+
+            flow_control(std::forward<T>(args)...);
+            return 0;
+        }
+
+        int flush_frame() {
+            m_drawWorkerPool.flush();
+            return 0;
+        }
+
+       
+         int push_frame(T1 *frame) {
+            m_encodeQue->push(*frame);
+            return 0;
+        }
+        
+
+        int push_frame(T2& frame) {
+            m_drawQue->push(frame);
+            return 0;
+        }
+/*
+        int push_frame(T1 *frame) {
+            m_drawQue->push(*frame);
+            return 0;
+        }
+*/
+    };
+
+    template<typename T1, typename T2>
+    class DetectorDelegate {
+    protected:
+        using DetectedFinishFunc = std::function<void(T2 &of)>;
+        DetectedFinishFunc m_pfnDetectFinish;
+        //BMMediaPipeline<T1, T2>* m_nextMediaPipe = nullptr;
+
+    public:
+        BMMediaPipeline<T1, T2>* m_nextMediaPipe = nullptr;
+        virtual ~DetectorDelegate() {}
+        void set_next_inference_pipe(BMMediaPipeline<T1, T2> *nextPipe) { m_nextMediaPipe = nextPipe; }
+
+        virtual void decode_process(T1 &) {
+            // do nothing by default
+        }
+
+        virtual int preprocess(std::vector<T1> &frames, std::vector<T2> &of) = 0;
+
+        virtual int forward(std::vector<T2> &frames) = 0;
+
+        virtual int postprocess(std::vector<T2> &frames) = 0;
+
+        virtual int track(std::vector<T2> &frames) = 0;
+
+        virtual int set_detected_callback(DetectedFinishFunc func) { m_pfnDetectFinish = func; return 0;};
+    };
+
+    struct DetectorParam {
+        DetectorParam() {
+            preprocess_queue_size = 5;
+            preprocess_thread_num = 1;
+
+            inference_queue_size = 5;
+            inference_thread_num = 1;
+
+            postprocess_queue_size = 5;
+            postprocess_thread_num = 1;
+            batch_num=1;
+        }
+
+        int preprocess_queue_size;
+        int preprocess_thread_num;
+
+        int inference_queue_size;
+        int inference_thread_num;
+
+        int postprocess_queue_size;
+        int postprocess_thread_num;
+
+        int track_queue_size;
+        int track_thread_num;
+
+        int batch_num;
+
+    };
+
+    template<typename T1, typename T2>
+    class BMInferencePipe {
+        DetectorParam m_param;
+        std::shared_ptr<DetectorDelegate<T1, T2>> m_detect_delegate;
+
+        std::shared_ptr<BlockingQueue<T1>> m_preprocessQue;
+        std::shared_ptr<BlockingQueue<T2>> m_postprocessQue;
+        std::shared_ptr<BlockingQueue<T2>> m_forwardQue;
+        std::shared_ptr<BlockingQueue<T2>> m_trackQue;
+
+        WorkerPool<T1> m_preprocessWorkerPool;
+        WorkerPool<T2> m_forwardWorkerPool;
+        WorkerPool<T2> m_postprocessWorkerPool;
+        WorkerPool<T2> m_trackWorkerPool;
+
+
+    public:
+        BMInferencePipe() {
+
+        }
+
+        virtual ~BMInferencePipe() {
+
+        }
+
+        void flow_control(std::function<void(T1& obj)> fn1,
+                          std::function<void(T2& obj)> fn2,
+                          std::function<void(T2& obj)> fn3,
+                          std::function<void(T2& obj)> fn4) {
+            m_preprocessQue->set_drop_fn(fn1);
+            m_forwardQue->set_drop_fn(fn2);
+            m_postprocessQue->set_drop_fn(fn3);
+            m_trackQue->set_drop_fn(fn4);
+        }
+
+        template<typename... T>
+        int init(const DetectorParam &param, std::shared_ptr<DetectorDelegate<T1, T2>> delegate, T&&... args) {
+            m_param = param;
+            m_detect_delegate = delegate;
+
+            const int underlying_type_std_queue = 0;
+            m_preprocessQue = std::make_shared<BlockingQueue<T1>>(
+                    "preprocess", underlying_type_std_queue,
+                    param.preprocess_queue_size);
+            m_postprocessQue = std::make_shared<BlockingQueue<T2>>(
+                    "postprocess", underlying_type_std_queue,
+                    param.postprocess_queue_size);
+            m_trackQue = std::make_shared<BlockingQueue<T2>>(
+                    "track", underlying_type_std_queue,
+                    param.track_queue_size);
+            m_forwardQue = std::make_shared<BlockingQueue<T2>>(
+                    "inference", underlying_type_std_queue,
+                    param.inference_queue_size);
+
+            m_preprocessWorkerPool.init(m_preprocessQue.get(), param.preprocess_thread_num, param.batch_num, param.batch_num);
+            m_preprocessWorkerPool.startWork([this, &param](std::vector<T1> &items) {
+                std::vector<T2> frames;
+                m_detect_delegate->preprocess(items, frames);
+                this->m_forwardQue->push(frames);
+              
+            });
+
+            m_forwardWorkerPool.init(m_forwardQue.get(), param.inference_thread_num, 1, 8);
+            m_forwardWorkerPool.startWork([this, &param](std::vector<T2> &items) {
+                m_detect_delegate->forward(items);
+                this->m_postprocessQue->push(items);
+            });
+
+            m_postprocessWorkerPool.init(m_postprocessQue.get(), param.postprocess_thread_num, 1, 8);
+            m_postprocessWorkerPool.startWork([this, &param](std::vector<T2> &items) {
+                m_detect_delegate->postprocess(items);
+                this->m_trackQue->push(items);
+            });
+
+            m_trackWorkerPool.init(m_trackQue.get(), param.track_thread_num, 1, 8);
+            m_trackWorkerPool.startWork([this, &param](std::vector<T2> &items) {
+                m_detect_delegate->track(items);
+            });
+
+            flow_control(std::forward<T>(args)...);
+
+            return 0;
+        }
+
+        int flush_frame() {
+            m_preprocessWorkerPool.flush();
+            return 0;
+        }
+
+        int push_frame(T1 *frame) {
+            m_preprocessQue->push(*frame);
+            return 0;
+        }
+    };
+
+
+} // end namespace bm
+
+
+#endif 

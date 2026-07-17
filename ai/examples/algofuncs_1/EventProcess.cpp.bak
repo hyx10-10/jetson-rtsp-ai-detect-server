@@ -1,0 +1,189 @@
+#include "EventProcess.h"
+#include "EventPerson.h"
+#include "EventVehicle.h"
+#include "EventBelt.h"
+#include "EventEquipment.h"
+#include "../utils/utils.h"
+
+void ProcessEvent(vector<AnalysisRules> *analysis_rules, cv::Mat &frame, vector<BoundingBox> yolo_boxes)
+{
+    PersonEvent pe;
+    VehicleEvent ve;
+    EquipmentEvent eqe;
+    for(auto& rule:*analysis_rules)
+    {
+        switch (rule.event_sort)
+        {
+            case 1://PersonCount
+                pe.PersonCount(frame, &rule, yolo_boxes);
+                break;
+            case 2://VehicleCount
+                ve.VehicleCount(frame, &rule, yolo_boxes);
+                break;
+            case 3:
+                
+                break;
+            case 4://cameraOcclusion
+                eqe.cameraOcclusion(frame,&rule);
+                break;
+            case 5://cameraMove
+                eqe.cameraMove(frame,&rule);
+                break;
+            case 6://ControlRoomEmpty
+                pe.ControlRoomEmpty(frame, &rule, yolo_boxes);
+                break;
+            case 7:
+                
+                break;
+            case 8:
+                
+                break;
+            case 9:
+                pe.PersonIntrude(frame, &rule, yolo_boxes);
+                break;
+            case 10:
+                ve.VehicleIntrude(frame, &rule, yolo_boxes);
+                break;
+            default:
+                break;
+        }
+    }
+}
+
+void PostEvent(vector<AnalysisRules> *analysis_rules,string url,cv::Mat &frame,string taskId)
+{
+    for(auto& rule:*analysis_rules)
+    {
+        if(rule.isendflag == 0)
+        {
+            JudgePost(&rule);
+        }
+
+        if(rule.isendflag == 1)
+        {
+            json event_info;
+            CreatEventJson(event_info,frame,taskId,rule);
+            PostMessage(url,event_info);
+            rule.isendflag = 0;
+            rule.ieventNum = 0;
+            rule.ieventStatus = 0;
+        }
+    }
+}
+
+void JudgePost(AnalysisRules *rule)
+{
+    int time = GetCurrTimePoint();
+    // cout<<"JudgePost iFilterTime!"<<std::dec<<rule->iFilterTime<<",time:"<<time<<endl;
+    switch (rule->event_sort)
+    {
+        case 6:
+            /* code */
+            if(rule->ieventNum == 0)
+            {
+                if((time - rule->iFilterTime) >= rule->event_filter_interval)
+                {
+                    // cout<<"JudgePost iFilterTime!"<<std::dec<<rule->iFilterTime<<",time:"<<time<<endl;
+                    rule->isendflag = 1;
+                    rule->iFilterTime = time;
+                }
+            }
+            break;
+        
+        default:
+            if(rule->ieventNum  > 0 || rule->ieventStatus == 1)
+            {
+                if((time - rule->iFilterTime) >= rule->event_filter_interval)
+                {
+                    // cout<<"JudgePost iFilterTime!"<<std::dec<<rule->iFilterTime<<",time:"<<time<<endl;
+                    rule->isendflag = 1;
+                    rule->iFilterTime = time;
+                }
+            }
+            break;
+    }
+}
+
+void CreatEventJson(json& event_info,cv::Mat image,string taskId,int event_sort,int event_num,int event_status,int event_inNum,int event_outNum)
+{
+    event_info["task_id"] = taskId;
+    std::vector<uchar> buf;
+    cv::imencode(".jpg", image, buf);
+    auto *enc_msg = reinterpret_cast<unsigned char *>(buf.data());
+    std::string encoded = base64_encode(enc_msg, buf.size());
+    event_info["img_data"] = encoded.c_str();
+    event_info["time"] = DatetimeToString();
+
+    json result;
+    std::ostringstream oss;
+    oss << std::setw(4) << std::setfill('0') << event_status;
+    result = json{{"event_sort", to_string(event_sort)},\
+                  {"num", to_string(event_num)},\
+                  {"status",oss.str()},\
+                  {"in_num",to_string(event_inNum)},\
+                  {"out_num",to_string(event_outNum)},\
+                  {"reserve", ""}};
+    event_info["result"].push_back(result);
+}
+
+void CreatEventJson(json& event_info,cv::Mat image,string taskId,AnalysisRules rule)
+{
+    event_info["task_id"] = taskId;
+    std::vector<uchar> buf;
+    cv::imencode(".jpg", image, buf);
+    auto *enc_msg = reinterpret_cast<unsigned char *>(buf.data());
+    std::string encoded = base64_encode(enc_msg, buf.size());
+    event_info["img_data"] = encoded.c_str();
+    event_info["time"] = DatetimeToString();
+
+    json result;
+    std::ostringstream oss;
+    oss << std::setw(4) << std::setfill('0') << rule.ieventStatus;
+    result = json{{"event_sort", to_string(rule.event_sort)},\
+                  {"num", to_string(rule.ieventNum)},\
+                  {"status",oss.str()},\
+                  {"in_num",to_string(rule.ieventInNum)},\
+                  {"out_num",to_string(rule.ieventOutNum)},\
+                  {"reserve", ""}};
+    event_info["result"].push_back(result);
+}
+
+void ThreadPost(PostData postData)
+{
+    try {
+        // Code that may throw std::bad_alloc
+        // ...
+        cout<<"ThreadPost start!"<<endl;
+        string post_url = postData.m_result_ip;
+        std::cout << "post_url: "<< postData.m_result_ip<< std::endl;
+        // std::cout << "sent_msg: " << postData.retJson << std::endl;
+
+        CPostData post;
+        post.SetPostMsgDataUrl(post_url.c_str(), 5000);
+        post.SetDebug(postData.is_debug);
+        post.PostMsgData(postData.retJson);
+    } catch (const std::bad_alloc& e) 
+    {
+        std::cerr << "Caught std::bad_alloc: " << e.what() << std::endl;
+        // Handle the exception gracefully, free resources, and possibly exit the program
+    }
+
+    return 0;
+}
+
+void PostMessage(string url,json event_info)
+{
+    PostData postdata;
+    postdata.is_debug = 1;
+    postdata.m_result_ip = url;
+    postdata.retJson = event_info.dump(2);
+
+    // cout<<"postData.is_debug:"<<postdata.is_debug<<endl;
+    // cout<<"postData.m_result_ip:"<<postdata.m_result_ip<<endl;
+    // cout<<"postData.m_result_port:"<<postdata.m_result_port<<endl;
+    // cout<<"postData.m_result_path:"<<postdata.m_result_path<<endl;
+    // cout<<"postData.retJson:"<<postdata.retJson<<endl;
+
+    std::thread thread(ThreadPost,postdata);
+    thread.detach();
+}
